@@ -34,6 +34,19 @@ report = validate(obj)                    # 勾稽校验，不硬改值
 - 权重 DOI：[10.5281/zenodo.24883573](https://doi.org/10.5281/zenodo.24883573)（Zenodo v0.1.1 含 GGUF q4_K_M 1.8GB、MODEL_CARD 与包源码）
 - **仅研究用途**，不构成投资/审计意见。
 
+## 美股（XBRL-first）
+
+美股走 **XBRL-first**（SEC companyfacts，无需本地模型）：
+
+```bash
+finwiki us-extract --tickers MSFT,AAPL,ORCL --max-years 3 --out us.csv
+```
+
+字段与 A 股一致（revenue / net_profit / total_assets / total_liab / equity），同时输出
+`equity_total` / `equity_parent` / `minority_interest` 双口径；支持 us-gaap 与 ifrs-full（20-F）、
+财年末对齐、重述取最新、NCI 感知恒等式校验。美股 1M 上下文与中文模型不共享：美股以 XBRL 为主，
+本地 3B 模型仅用于中文年报。
+
 ## 输出字段
 
 `revenue` / `net_profit`（归母口径）/ `total_assets` / `total_liab` / `equity`，单位元，缺数输出 `null`。
