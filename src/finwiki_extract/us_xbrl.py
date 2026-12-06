@@ -222,7 +222,8 @@ def _llm_fill(ticker: str, year: int, text_path: Path, spec: dict, api_key: str)
             return {}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    """argv 为 None 时沿用 sys.argv（脚本独立运行）；传入列表时由调用方（如 CLI）指定。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("--tickers", help="逗号分隔 ticker")
     ap.add_argument("--tickers-file", help="每行一个 ticker")
@@ -236,7 +237,7 @@ def main() -> None:
     ap.add_argument("--llm-key-file", default=r"F:\_keys\阿里百炼.txt")
     ap.add_argument("--spec", default=str(Path(__file__).resolve().parents[1] / "config" / "us_extraction_spec.json"))
     ap.add_argument("--workers", type=int, default=1)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     tickers = []
     if args.tickers:
