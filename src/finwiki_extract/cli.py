@@ -40,6 +40,12 @@ def cmd_extract(args):
         print(json.dumps(validate(obj), ensure_ascii=False, indent=2))
 
 
+def cmd_us(args):
+    from . import us_xbrl
+    us_xbrl.main(["--tickers", args.tickers, "--max-years", str(args.max_years),
+                  "--out", args.out, "--audit", args.audit, "--cache-dir", args.cache_dir])
+
+
 def cmd_validate(args):
     obj = json.load(open(args.json, encoding="utf-8"))
     print(json.dumps(validate(obj), ensure_ascii=False, indent=2))
@@ -56,6 +62,14 @@ def main():
     e.add_argument("--model", default=MODEL_TAG)
     e.add_argument("--validate", action="store_true", help="输出勾稽校验结果")
     e.set_defaults(func=cmd_extract)
+
+    u = sub.add_parser("us-extract", help="美股 XBRL 抽取（SEC companyfacts）")
+    u.add_argument("--tickers", required=True, help="逗号分隔 ticker，如 MSFT,AAPL")
+    u.add_argument("--max-years", type=int, default=3)
+    u.add_argument("--out", default="out-us.csv")
+    u.add_argument("--audit", default="out-us-audit.jsonl")
+    u.add_argument("--cache-dir", default="cache/facts")
+    u.set_defaults(func=cmd_us)
 
     v = sub.add_parser("validate", help="校验已有 JSON 的勾稽关系")
     v.add_argument("--json", required=True)
