@@ -31,7 +31,7 @@ report = validate(obj)                    # 勾稽校验，不硬改值
 ## 模型权重
 
 - FinWiki-3B-v5b（Qwen2.5-3B + LoRA，GGUF q4_K_M，1.8GB）：见 `MODEL_CARD.md`；
-- 权重 DOI：[10.5281/zenodo.24882685](https://doi.org/10.5281/zenodo.24882685)（Zenodo 记录含 model card/包源码；GGUF 权重 1.8GB 见仓库 Release 附件）
+- 权重 DOI：[10.5281/zenodo.24883573](https://doi.org/10.5281/zenodo.24883573)（Zenodo v0.1.1 含 GGUF q4_K_M 1.8GB、MODEL_CARD 与包源码）
 - **仅研究用途**，不构成投资/审计意见。
 
 ## 输出字段
