@@ -33,4 +33,4 @@ llama-cli -m finwiki-3b-v5b-q4_K_M.gguf -ngl 0 -c 3072 -n 300 --temp 0 -f prompt
 ```
 
 ## 引用
-Yin Kang. FinWiki-3B: Lightweight Financial Field Extraction from Chinese Annual Reports (Research Release), 2026. DOI: 10.5281/zenodo.24882685.
+Yin Kang. FinWiki-3B: Lightweight Financial Field Extraction from Chinese Annual Reports (Research Release), 2026. DOI: 10.5281/zenodo.24883573.
