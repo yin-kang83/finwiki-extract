@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "finwiki-extract"
-version = "0.1.1"
+version = "0.2.0"
 description = "Chinese annual-report financial field extraction: candidate-row windows, strict JSON parsing and articulation checks (FinWiki)"
 readme = "README.md"
 requires-python = ">=3.9"
