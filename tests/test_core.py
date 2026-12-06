@@ -10,8 +10,10 @@ def test_parse_tolerant():
 
 def test_match_tolerant():
     assert match(1.0, 1.0)
-    assert match(10000, 100000000, tol=0.01) is False
-    assert match(10000000, 100000000, tol=0.01) is False or True
+    # 单位容错：10000 万 x 1e4 = 1e8 元，属于文档约定的换算倍率，应判为匹配
+    assert match(10000, 100000000, tol=0.01) is True
+    # 相差 10 倍不在允许的换算倍率内，应判为不匹配
+    assert match(10000000, 100000000, tol=0.01) is False
 
 
 def test_validate_articulation():
