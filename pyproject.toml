@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finwiki-extract"
+version = "0.1.0"
+description = "Chinese annual-report financial field extraction: candidate-row windows, strict JSON parsing and articulation checks (FinWiki)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Yin Kang", email = "13767758705@163.com" }]
+keywords = ["finance", "annual-report", "extraction", "llm", "xbrl", "chinese"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Office/Business :: Financial :: Accounting",
+  "Natural Language :: Chinese (Simplified)",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://gitee.com/yin-kang83/finwiki-extract"
+Repository = "https://gitee.com/yin-kang83/finwiki-extract"
+"Model weights" = "https://doi.org/10.5281/zenodo.24882685"
+
+[project.scripts]
+finwiki = "finwiki_extract.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
