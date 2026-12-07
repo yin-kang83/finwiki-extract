@@ -8,8 +8,6 @@ from typing import Any, Dict, List, Optional
 
 from . import ALIASES, FIELDS, SYSTEM_PROMPT
 
-NUM = re.compile(r"-?\d[\d,，]*(?:\.\d+)?")
-
 
 def build_window(text: str, context: int = 2) -> str:
     """从报表文本中截取字段别名所在行及其上下文，构造候选行窗口。"""
@@ -44,24 +42,6 @@ def parse_json(content: str) -> Optional[Dict[str, Any]]:
         return None
     return {f: obj.get(f) for f in FIELDS} if isinstance(obj, dict) else None
 
-
-def to_yuan(value: Any, unit_hint: Optional[str] = None) -> Optional[float]:
-    """数值转元：支持万元/亿元后缀提示。"""
-    if value is None:
-        return None
-    if isinstance(value, str):
-        v = NUM.search(value.replace(",", "").replace("，", ""))
-        if not v:
-            return None
-        num = float(v.group(0))
-    else:
-        num = float(value)
-    hint = (unit_hint or "").replace(" ", "")
-    if "亿" in hint:
-        num *= 1e8
-    elif "万" in hint:
-        num *= 1e4
-    return num
 
 
 def validate(record: Dict[str, Any], tol: float = 0.02) -> Dict[str, Any]:

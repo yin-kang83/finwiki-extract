@@ -3,7 +3,7 @@
 用法示例：
   python us_pipeline.py --tickers-file tickers.txt --out out.csv --audit out-audit.jsonl
   python us_pipeline.py --tickers AAPL,MSFT --max-years 5 --cache-dir cache/facts
-  python us_pipeline.py --tickers-file tickers.txt --fill-gaps --text-dir F:\\...\\clean --llm-key-file key.txt
+  python us_pipeline.py --tickers-file tickers.txt --fill-gaps --text-dir data/us_filings/clean --llm-key-file keys/llm.txt
 
 流程：
   companyfacts（缓存+重试）→ 字段回退链（us-gaap/ifrs-full）→ 财年末对齐 → 重述取最新
@@ -230,11 +230,15 @@ def main() -> None:
     ap.add_argument("--out", default="us_pipeline_out.csv")
     ap.add_argument("--audit", default="us_pipeline_audit.jsonl")
     ap.add_argument("--cache-dir", default="cache/facts")
-    ap.add_argument("--sec-dir", default=r"F:\listed-company-data\data\sec")
+    ap.add_argument("--sec-dir", default="data/sec",
+                    help="SEC ticker 映射目录（company_tickers.json 所在目录）；相对运行目录解析，可用命令行覆盖")
     ap.add_argument("--fill-gaps", action="store_true")
-    ap.add_argument("--text-dir", default=r"F:\listed-company-data\data\us_filings\clean")
-    ap.add_argument("--llm-key-file", default=r"F:\_keys\阿里百炼.txt")
-    ap.add_argument("--spec", default=str(Path(__file__).resolve().parents[1] / "config" / "us_extraction_spec.json"))
+    ap.add_argument("--text-dir", default="data/us_filings/clean",
+                    help="美股 10-K 清洗文本目录；相对运行目录解析，可用命令行覆盖")
+    ap.add_argument("--llm-key-file", default="keys/llm.txt",
+                    help="LLM API Key 文件（第 2 行为 key）；相对运行目录解析，可用命令行覆盖")
+    ap.add_argument("--spec", default="config/us_extraction_spec.json",
+                    help="抽取规范 JSON（文件需自备，不随仓库分发）；相对运行目录解析，可用命令行覆盖")
     ap.add_argument("--workers", type=int, default=1)
     args = ap.parse_args()
 
@@ -246,14 +250,38 @@ def main() -> None:
     if not tickers:
         raise SystemExit("需要 --tickers 或 --tickers-file")
     sec = Path(args.sec_dir)
+    ticker_map_file = sec / "company_tickers.json"
+    if not ticker_map_file.is_file():
+        raise SystemExit(f"[错误] 缺少 SEC ticker 映射文件: {ticker_map_file}\n"
+                         f"       请用 --sec-dir 指定其所在目录（相对路径按运行目录解析）。")
     tickmap = {}
-    for _, v in json.loads((sec / "company_tickers.json").read_text(encoding="utf-8")).items():
+    for _, v in json.loads(ticker_map_file.read_text(encoding="utf-8")).items():
         tickmap[v["ticker"]] = v["cik_str"]
     cache = Path(args.cache_dir)
-    spec = _load_spec(Path(args.spec)) if args.fill_gaps else None
+    spec = None
     api_key = ""
     if args.fill_gaps:
-        api_key = [l.strip() for l in Path(args.llm_key_file).read_text(encoding="utf-8", errors="ignore").splitlines() if l.strip()][1]
+        spec_path = Path(args.spec)
+        if not spec_path.is_file():
+            raise SystemExit(f"[错误] 缺少抽取规范文件: {spec_path}\n"
+                             f"       该文件需自备（不随仓库分发），可用 --spec 指定其它路径"
+                             f"（相对路径按运行目录解析）。")
+        try:
+            spec = _load_spec(spec_path)
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"[错误] 无法读取抽取规范文件 {spec_path}: {exc}")
+        key_path = Path(args.llm_key_file)
+        if not key_path.is_file():
+            raise SystemExit(f"[错误] 缺少 LLM 密钥文件: {key_path}\n"
+                             f"       该文件需自备，可用 --llm-key-file 指定其它路径"
+                             f"（相对路径按运行目录解析）。")
+        try:
+            key_lines = [ln.strip() for ln in key_path.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip()]
+        except OSError as exc:
+            raise SystemExit(f"[错误] 无法读取 LLM 密钥文件 {key_path}: {exc}")
+        if len(key_lines) < 2:
+            raise SystemExit(f"[错误] LLM 密钥文件 {key_path} 至少需要 2 行非空内容（第 2 行为 API Key）。")
+        api_key = key_lines[1]
 
     import csv
     rows, audit = [], []
